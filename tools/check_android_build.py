@@ -9,7 +9,16 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import android_host
-from lift import MODULES, game_directory
+
+MODULES = {"game": "Stronghold_Crusader_Extreme.exe", "classic": "Stronghold Crusader.exe",
+           "stronghold": "Stronghold.exe", "mss": "Mss32.dll", "bink": "binkw32.dll"}
+
+
+def game_directory(config, module):
+    for edition in config.get("editions", {}).values():
+        if edition.get("executable") == MODULES[module] and edition.get("game_directory"):
+            return edition["game_directory"]
+    return config["game_directory"]
 
 
 def check_inputs(root=ROOT):
