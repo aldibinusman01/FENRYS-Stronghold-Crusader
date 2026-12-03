@@ -1,8 +1,8 @@
-"""Package the three ARM64 game editions into an APK (no Gradle) and optionally install it.
+"""Package the Crusader ARM64 game editions into an APK (no Gradle) and optionally install it.
 
-    python tools/build_apk.py [--install] [--serial SERIAL]
-The libraries come from tools/build_android.py --shared --edition extreme/classic/stronghold;
-game data, PE images and separate profiles live under /sdcard/Stronghold.
+    python tools/build_apk.py [--crusader-only] [--install] [--serial SERIAL]
+The optional Crusader-only profile omits original Stronghold HD; game data, PE images
+and separate profiles live under /sdcard/Stronghold.
 """
 import argparse
 import json
