@@ -199,10 +199,28 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    the ignored folders `originals/crusader` and `originals/stronghold`.
    In JSON, use forward slashes or escaped backslashes. `port.json` stays private.
 
+   On Linux/macOS, including a Linux Codespace, the equivalent setup is:
+
+   ```sh
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   export ANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018"
+   export JAVA_HOME="/path/to/your/jdk"
+   cp port.example.json port.json
+   ${EDITOR:-nano} port.json
+   ```
+
+   Make sure your own legally obtained game installation files are present in
+   the private folders named by `port.json`. They are required to generate the
+   engine sources and are intentionally excluded from Git.
+
    The scripts accept `ANDROID_SDK`, `ANDROID_HOME` or `ANDROID_SDK_ROOT`, in that
-   order. Without these variables they use the current Windows account's usual
-   SDK location. `ANDROID_NDK` overrides the SDK's pinned NDK directory.
-   `JAVA_HOME` must point to a JDK containing `bin/javac.exe` and `bin/keytool.exe`.
+   order. Without these variables they use the standard SDK location for the
+   current host (`%LOCALAPPDATA%/Android/Sdk` on Windows or
+   `$HOME/Android/Sdk` on Linux/macOS). `ANDROID_NDK` overrides the SDK's pinned
+   NDK directory. The build scripts select the matching NDK and SDK host tools;
+   the configured hosts are Windows x86-64, Linux x86-64, and macOS x86-64/ARM64.
+   `JAVA_HOME` must point to a JDK containing `bin/javac` and `bin/keytool`
+   (with `.exe` suffixes on Windows).
 
 3. Generate C from the checked original inputs, then build and package:
 
