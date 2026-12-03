@@ -9,6 +9,7 @@ public final class GameFilesSelfcheck {
         Path fixture = Files.createTempDirectory("stronghold-launcher-");
         assert GameFiles.lastSuccess(fixture.toFile()) == null;
         String directory = fixture.resolve("Папка игры").toString();
+        assert java.util.Arrays.equals(GameFiles.CRUSADER_EDITIONS, new String[] {"classic", "extreme"});
         GameFiles.rememberSuccess(fixture.toFile(), "classic", directory);
         assert java.util.Arrays.equals(GameFiles.lastSuccess(fixture.toFile()), new String[] {"classic", directory});
         GameFiles.rememberSuccess(fixture.toFile(), "stronghold", directory);
