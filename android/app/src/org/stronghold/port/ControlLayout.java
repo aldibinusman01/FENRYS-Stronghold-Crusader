@@ -6,10 +6,10 @@ import java.util.Map;
 final class ControlLayout {
     static final int SCREEN = 0, HIDDEN = 2, LEFT_ZONE = 3, RIGHT_ZONE = 4, BOOK_ZONE = 5;
     static final String[] IDS = {"menu", "pause", "text", "settings", "layout", "help", "switch",
-            "ctrl", "shift", "backspace", "enter", "f5", "f1", "slower", "speed", "faster",
+            "ctrl", "shift", "backspace", "enter", "f5", "f1", "fenrys", "slower", "speed", "faster",
             "relief", "zoom", "rotate_left", "rotate_right", "editor", "lmb", "rmb", "groups", "markers", "zoom_value", "gamepad_help"};
     static final String[] LABELS = {"Меню", "Пауза", "Ввод", "Настройки", "Расположение", "?", "Другая игра / лаунчер",
-            "Ctrl", "Shift", "⌫", "Enter", "F5", "Free Build · F1", "−", "Скорость игры", "+",
+            "Ctrl", "Shift", "⌫", "Enter", "F5", "Free Build · F1", "FENRYS", "−", "Скорость игры", "+",
             "Рельеф", "Масштаб", "↺", "↻", "Действия редактора", "ЛКМ", "ПКМ", "Отряд", "Точки", "Приближение карты", "Геймпад · раскладка"};
     static String label(String id) {
         for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return LABELS[i];
@@ -22,7 +22,7 @@ final class ControlLayout {
     static boolean inZone(String id) { return known(id) && !"speed".equals(id) && !"zoom_value".equals(id); }
     static int defaultPlacement(String id, boolean extra, boolean touchpad, boolean groups, boolean markers) {
         if (!known(id)) return HIDDEN;
-        if ("zoom_value".equals(id) || "gamepad_help".equals(id) || "editor".equals(id) || "f1".equals(id)) return SCREEN;
+        if ("zoom_value".equals(id) || "gamepad_help".equals(id) || "editor".equals(id) || "f1".equals(id) || "fenrys".equals(id)) return SCREEN;
         // Screen taps already left-click in cursor mode; an explicit choice can restore the button.
         if ("lmb".equals(id)) return HIDDEN;
         if ("rmb".equals(id)) return touchpad ? SCREEN : HIDDEN;
