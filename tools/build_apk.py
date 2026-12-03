@@ -94,7 +94,7 @@ def main():
     if any(native_report[name]['source_sha256'] != fingerprint for name, fingerprint in linked.items()):
         raise SystemExit('Native libraries changed during packaging; retry with a complete build')
     run(AAPT2, "compile", "--dir", ROOT / "android/app/res", "-o", OUT / "resources.zip")
-    run(TOOLS / "aapt2.exe", "link", "-I", ANDROID_JAR, "--manifest", ROOT / "android/app/AndroidManifest.xml",
+    run(AAPT2, "link", "-I", ANDROID_JAR, "--manifest", ROOT / "android/app/AndroidManifest.xml",
         "-o", OUT / "base.apk", OUT / "resources.zip")
     # android/shared holds unchanged classes of the shared launcher base (FPS overlay, game-mode tip, MD5 check);
     # android/app/src/port/launcher gives them what they need from the base (tests/test_shared_launcher.py).
@@ -129,8 +129,8 @@ def main():
     apk = OUT / "stronghold-crusader.apk"
     run(APKSIGNER, "sign", "--ks", keystore, "--ks-pass", "pass:android", "--key-pass", "pass:android",
         "--out", apk, aligned)
-    run(TOOLS / 'apksigner.bat', 'verify', '--verbose', apk)
-    run(TOOLS / 'zipalign.exe', '-c', '-P', '16', '4', apk)
+    run(APKSIGNER, 'verify', '--verbose', apk)
+    run(ZIPALIGN, '-c', '-P', '16', '4', apk)
     with zipfile.ZipFile(apk) as archive:
         verification = android_native_payload.verify_payload(archive, native_report, OUT / 'verified-native')
     (OUT / 'native-packaging.json').write_text(json.dumps(dict(libraries=native_report, verification=verification,
