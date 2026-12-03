@@ -27,6 +27,7 @@ import map_hooks
 import route_hooks
 import common_code
 import ucp
+import android_host
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP_CODEC_SOURCES = [ROOT / name for name in (
@@ -36,10 +37,10 @@ MAP_CODEC_SOURCES = [ROOT / name for name in (
 MODULES = ("game", "mss", "bink")
 EDITION = "extreme"
 SDK = Path(os.environ.get("ANDROID_SDK") or os.environ.get("ANDROID_HOME") or
-           os.environ.get("ANDROID_SDK_ROOT") or Path.home() / "AppData/Local/Android/Sdk")
+           os.environ.get("ANDROID_SDK_ROOT") or android_host.default_sdk_path())
 NDK = Path(os.environ.get("ANDROID_NDK", SDK / "ndk/27.2.12479018"))
-TOOLCHAIN = NDK / "toolchains/llvm/prebuilt/windows-x86_64"
-CLANG = TOOLCHAIN / "bin/clang.exe"
+TOOLCHAIN = android_host.ndk_toolchain(NDK)
+CLANG = android_host.tool_path(TOOLCHAIN / "bin", "clang")
 API = 26   # Android 8.0: AAudio and every other NDK symbol the port links (tools/verify_min_api.py)
 TARGET = f"aarch64-linux-android{API}"
 OUT = ROOT / "build/arm64"
