@@ -10,6 +10,10 @@ public final class GameFilesSelfcheck {
         assert GameFiles.lastSuccess(fixture.toFile()) == null;
         String directory = fixture.resolve("Папка игры").toString();
         assert java.util.Arrays.equals(GameFiles.CRUSADER_EDITIONS, new String[] {"classic", "extreme"});
+        GameFiles.Scan profile = new GameFiles.Scan(new String[] {GameFiles.DEFAULT_GAME, GameFiles.DEFAULT_GAME, GameFiles.DEFAULT_STRONGHOLD}, false);
+        profile.problems[0] = null; profile.problems[1] = null; profile.problems[2] = "Stronghold HD intentionally absent";
+        assert profile.completeCrusader() : "Crusader-only launcher must not require Stronghold HD";
+        assert !profile.complete() : "Full three-edition validation must remain unchanged";
         GameFiles.rememberSuccess(fixture.toFile(), "classic", directory);
         assert java.util.Arrays.equals(GameFiles.lastSuccess(fixture.toFile()), new String[] {"classic", directory});
         GameFiles.rememberSuccess(fixture.toFile(), "stronghold", directory);
