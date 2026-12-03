@@ -4,6 +4,8 @@ import json
 import re
 import subprocess
 
+import android_host
+
 
 LIBRARY = "libstronghold_common.so"
 MODULES = {"mss-x86", "bink-x86"}
@@ -112,7 +114,7 @@ def leaves_source(path, leaves):
 
 def symbols(llvm, objects, kind, response):
     materialize(response, "\n".join(str(path).replace("\\", "/") for path in objects).encode())
-    out = subprocess.check_output([str(llvm / "llvm-nm.exe"), "--format=posix", "--extern-only",
+    out = subprocess.check_output([str(android_host.tool_path(llvm, "llvm-nm")), "--format=posix", "--extern-only",
                                    kind, "@" + str(response)], text=True)
     return {line.split()[0] for line in out.splitlines() if line and not line.endswith(":")}
 
@@ -127,7 +129,7 @@ def verify_group(llvm, shared, editions):
     common_imports = {symbol for symbol in exported(shared, "--undefined-only")
                       if symbol.startswith("stronghold_import_")}
     def dynamic(path):
-        report = subprocess.check_output([str(llvm / "llvm-readelf.exe"), "--dynamic", str(path)], text=True)
+        report = subprocess.check_output([str(android_host.tool_path(llvm, "llvm-readelf")), "--dynamic", str(path)], text=True)
         return re.findall(r"\((\w+)\)[^\n]*\[([^\]\n]+)\]", report)
 
     if ("SONAME", LIBRARY) not in dynamic(shared):
@@ -198,7 +200,7 @@ def link_common(llvm, clang, target, output, common, edition, sha, profile_gener
         rewritten = []
         for obj in common:
             path = work / (obj.parent.name + "-" + obj.name)
-            subprocess.run([str(llvm / "llvm-objcopy.exe"), "--redefine-syms=" + str(symbol_map),
+            subprocess.run([str(android_host.tool_path(llvm, "llvm-objcopy")), "--redefine-syms=" + str(symbol_map),
                             str(obj), str(path)], check=True)
             rewritten.append(path)
         link_input = materialize(work / "link.rsp", "\n".join(path.as_posix() for path in rewritten).encode())
