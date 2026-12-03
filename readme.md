@@ -279,13 +279,15 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    exports and loaded ELF bytes, 16 KiB segment alignment, and full XZ round trips
    from the signed APK. Unstripped libraries remain in `build/arm64` for debugging.
 
-   Before preparing compatibility deltas, put the original localized game EXEs
+   Localized executable support is optional. The canonical Russian game EXEs
+   listed above build without any additional locale inputs. To enable normalization
+   for the other supported GOG languages, put the original localized game EXEs
    from your own GOG installers anywhere under `build/gog-locales` (subdirectories
-   are searched). The catalog contains four unique EXE hashes per edition: the
-   canonical one and three normalization inputs. Generated deltas are private
-   build outputs under `generated/compatibility` and are excluded from Git.
-   Existing deltas can be reused; all nine noncanonical inputs are needed for a
-   clean build with the complete compatibility catalog.
+   are searched). The complete compatibility catalog has three noncanonical
+   normalization inputs per edition (nine total). When any locale EXEs are
+   supplied, the build verifies that the complete set is available and generates
+   hash-checked private deltas under `generated/compatibility`; these are excluded
+   from Git.
 
    UCP, innoextract, XZ, bzip2 and Boost are pinned by revision or archive SHA-256
    in [dependencies.json](dependencies.json). Fetch scripts verify the pins;
