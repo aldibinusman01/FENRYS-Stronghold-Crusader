@@ -44,8 +44,11 @@ def check_tools():
         (android_host.tool_path(sdk / "build-tools/36.1.0", "zipalign"), "Android zipalign"),
         (android_host.tool_path(sdk / "build-tools/36.1.0", "apksigner", ".bat"), "Android apksigner"),
         (android_host.tool_path(android_host.ndk_toolchain(ndk) / "bin", "clang"), "Android NDK 27.2.12479018"),
-        (sdk / "cmake/3.22.1/bin" / ("cmake.exe" if android_host.is_windows() else "cmake"), "CMake 3.22.1"),
-        (java / "bin" / ("javac.exe" if android_host.is_windows() else "javac"), "JDK (JAVA_HOME)"),
+        (android_host.tool_path(android_host.ndk_toolchain(ndk) / "bin", "llvm-strip"), "NDK LLVM utilities"),
+        (android_host.tool_path(sdk / "cmake/3.22.1/bin", "cmake"), "CMake 3.22.1"),
+        (android_host.tool_path(sdk / "cmake/3.22.1/bin", "ninja"), "Ninja"),
+        (android_host.tool_path(java / "bin", "javac"), "JDK (JAVA_HOME)"),
+        (android_host.tool_path(java / "bin", "keytool"), "JDK keytool"),
     ]
     for path, label in required:
         if not path.is_file():
