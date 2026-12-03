@@ -209,6 +209,16 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    ${EDITOR:-nano} port.json
    ```
 
+   Before starting the longer native build, run the read-only preflight check:
+
+   ```sh
+   python tools/check_android_build.py
+   ```
+
+   It checks the five original input binaries and their expected SHA-256 values,
+   plus the Android SDK/NDK, CMake, Ninja, JDK and XZ prerequisites. It does not
+   copy, modify or upload game files.
+
    Make sure your own legally obtained game installation files are present in
    the private folders named by `port.json`. They are required to generate the
    engine sources and are intentionally excluded from Git.
