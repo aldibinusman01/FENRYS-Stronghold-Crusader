@@ -56,7 +56,7 @@ import java.util.zip.ZipInputStream;
 public final class LauncherActivity extends Activity {
     private static final int PICK_GAME_FOLDER = 11, PICK_ARCHIVE = 13, PICK_MOD = 14;
     /* Tile order: Crusader, Crusader Extreme, the original Stronghold HD. */
-    private static final String[] EDITIONS = GameFiles.EDITIONS;
+    private static final String[] EDITIONS = GameFiles.CRUSADER_EDITIONS;
     private static final String EXTERNAL_STORAGE = "com.android.externalstorage.documents";
     static boolean largeAddressAware(Context context) {
         if (!android.os.Process.is64Bit()) return false;
@@ -184,7 +184,7 @@ public final class LauncherActivity extends Activity {
         header.addView(logo, new LinearLayout.LayoutParams(dp(52), dp(52)));
         LinearLayout titles = new LinearLayout(this); titles.setOrientation(LinearLayout.VERTICAL); titles.setPadding(dp(14), 0, 0, 0);
         titles.addView(Theme.text(this, "Stronghold Launcher", 25, Theme.ACCENT, true));
-        titles.addView(Theme.text(this, I18n.t("Stronghold HD, Crusader и Crusader Extreme · Android ARM64"), 13, Theme.MUTED, false));
+        titles.addView(Theme.text(this, I18n.t("Crusader Classic и Crusader Extreme · Android ARM64"), 13, Theme.MUTED, false));
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
         access = Theme.button(this, "", false); access.setOnClickListener(v -> openStorageSettings());
         if (wide) header.addView(access, new LinearLayout.LayoutParams(-2, -2));
@@ -737,10 +737,10 @@ public final class LauncherActivity extends Activity {
                 applyFound();
                 /* Nothing found yet: open the files section once; folding it by hand is respected afterwards. */
                 if (!found[0] && !found[1] && !found[2] && !filesPrompted) { filesPrompted = true; filesExpanded = true; foldFiles(); }
-                boolean complete = result.complete();
+                boolean complete = result.completeCrusader();
                 setupActions.setVisibility(complete ? View.GONE : View.VISIBLE);
                 changeFiles.setVisibility(complete ? View.VISIBLE : View.GONE);
-                filesHint.setText(complete ? I18n.t("Все три игры найдены и проверены.")
+                filesHint.setText(complete ? I18n.t("Обе игры Crusader найдены и проверены.")
                         : I18n.t("Добавьте файлы: ") + missing + I18n.t(". Папка или ZIP распознаются автоматически; можно выбрать общую папку с играми."));
                 if (notice != null) setStatus(result.discoveryProblem == null ? notice : result.discoveryProblem, result.discoveryProblem != null);
             });
@@ -1247,9 +1247,10 @@ public final class LauncherActivity extends Activity {
         I18n.apply(this);
         selectingFiles = false; ++scanVersion;
         String[] successful = GameFiles.lastSuccess(getFilesDir());
+        if (successful != null && GameFiles.original(successful[0])) successful = null;
         String requested = intent.getStringExtra("edition");
         String edition = requested != null ? requested : successful != null ? successful[0] : preferences.getString("edition", "extreme");
-        edition = "classic".equals(edition) || GameFiles.original(edition) ? edition : "extreme";
+        edition = "classic".equals(edition) ? "classic" : "extreme";
         String error = intent.getStringExtra("error");
         if (GameFiles.pending(getFilesDir(), edition).exists() && !running(edition)) {
             if (error == null) error = I18n.t("Игра завершилась с ошибкой. Проверьте папку и повторите запуск. Журнал: /sdcard/Stronghold/")

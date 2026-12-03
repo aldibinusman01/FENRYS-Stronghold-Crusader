@@ -17,6 +17,8 @@ import java.util.HashSet;
 /** File checks shared by the launcher and direct activity entry points. */
 final class GameFiles {
     static final String[] EDITIONS = {"classic", "extreme", "stronghold"};
+    /* The FENRYS Crusader APK contains only these two playable editions. */
+    static final String[] CRUSADER_EDITIONS = {"classic", "extreme"};
     static final String DEFAULT_GAME = "/sdcard/Stronghold/game";
     /* The original Stronghold HD is a separate installation (tools/push_data.py --edition stronghold). */
     static final String DEFAULT_STRONGHOLD = "/sdcard/Stronghold/stronghold-hd";
@@ -41,6 +43,8 @@ final class GameFiles {
             }
         }
         boolean complete() { for (String problem : problems) if (problem != null) return false; return true; }
+        /* The Crusader-only APK deliberately does not require the separate Stronghold HD edition. */
+        boolean completeCrusader() { return problems[0] == null && problems[1] == null; }
     }
     /** Detect supported editions in a folder or common parent, preserving other working installations. */
     static Scan scan(String[] saved, File source, boolean replaceMatching, boolean hashes) {

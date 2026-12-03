@@ -27,6 +27,7 @@ import map_hooks
 import route_hooks
 import common_code
 import ucp
+import android_host
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP_CODEC_SOURCES = [ROOT / name for name in (
@@ -36,10 +37,10 @@ MAP_CODEC_SOURCES = [ROOT / name for name in (
 MODULES = ("game", "mss", "bink")
 EDITION = "extreme"
 SDK = Path(os.environ.get("ANDROID_SDK") or os.environ.get("ANDROID_HOME") or
-           os.environ.get("ANDROID_SDK_ROOT") or Path.home() / "AppData/Local/Android/Sdk")
+           os.environ.get("ANDROID_SDK_ROOT") or android_host.default_sdk_path())
 NDK = Path(os.environ.get("ANDROID_NDK", SDK / "ndk/27.2.12479018"))
-TOOLCHAIN = NDK / "toolchains/llvm/prebuilt/windows-x86_64"
-CLANG = TOOLCHAIN / "bin/clang.exe"
+TOOLCHAIN = android_host.ndk_toolchain(NDK)
+CLANG = android_host.tool_path(TOOLCHAIN / "bin", "clang")
 API = 26   # Android 8.0: AAudio and every other NDK symbol the port links (tools/verify_min_api.py)
 TARGET = f"aarch64-linux-android{API}"
 OUT = ROOT / "build/arm64"
@@ -493,6 +494,8 @@ def main():
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 4))
     parser.add_argument("--host-only", action="store_true", help="Recompile host sources and relink only")
     parser.add_argument("--edition", choices=("extreme", "classic", "stronghold"), default="extreme")
+    parser.add_argument("--crusader-only", action="store_true",
+                        help="share code between Crusader and Crusader Extreme only; omit original Stronghold HD")
     parser.add_argument("--shared", action="store_true", help="Link the selected edition's APK library instead of its shell executable")
     parser.add_argument("--global-regs", action="store_true",
                         help="Keep the integer registers in globals (upstream model) instead of RECOMP_LOCAL_REGS")
@@ -506,6 +509,10 @@ def main():
                              "default build/pgo/void.profdata when it exists (tools/android_pgo.sh)")
     parser.add_argument("--no-pgo", action="store_true", help="Build without the profile")
     args = parser.parse_args()
+    if args.crusader_only:
+        if args.edition == "stronghold":
+            parser.error("--crusader-only supports only --edition classic or --edition extreme")
+        common_code.ENGINES = ("game", "classic")
     if not CLANG.is_file():
         parser.error(f"NDK compiler not found: {CLANG}; set ANDROID_NDK or ANDROID_HOME")
     # The first location gains ~12% (42-51 fps against 38-45) from the
@@ -572,7 +579,7 @@ def main():
         common_host_digest = header_digest([common_header, *host_headers])
         shared_host_sources = common_code.shared_host_sources(
             CLANG, ROOT / "android/host", HOST_FLAGS + ["-DVOID_ANDROID_APP"],
-            [host_edition_flags(edition) for edition in EXE_MODULE])
+            [host_edition_flags(edition) for edition in (("extreme", "classic") if args.crusader_only else EXE_MODULE)])
         print("[common] shared host units: " + ", ".join(sorted(shared_host_sources)), flush=True)
     if not args.host_only:
         leaves = shared_engine_leaves(not args.global_regs) if args.shared else {}

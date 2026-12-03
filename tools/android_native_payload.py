@@ -15,6 +15,7 @@ import zipfile
 
 from verify_elf_pages import inspect
 from common_code import LIBRARY as COMMON_LIBRARY, verify_group
+import android_host
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,7 +66,7 @@ def verify_stripped(source, target, llvm):
             raise ValueError('Strip changed loaded bytes: ' + str(target))
 
     def exports(path):
-        output = subprocess.check_output([str(llvm / 'llvm-nm.exe'), '-D', '--defined-only', str(path)], text=True)
+        output = subprocess.check_output([str(android_host.tool_path(llvm, 'llvm-nm')), '-D', '--defined-only', str(path)], text=True)
         return sorted(tuple(line.split()) for line in output.splitlines() if line.strip())
     if exports(source) != exports(target):
         raise ValueError('Strip changed dynamic exports: ' + str(target))
@@ -126,13 +127,13 @@ def prepare(libraries, llvm, work):
     work.mkdir(parents=True, exist_ok=True)
     expected = set(GAMES) | {'libinnoextract.so', UNPACKER}
     if {source.name for source in libraries} != expected or len(libraries) != len(expected):
-        raise ValueError('Game APK requires three editions, their common library, GOG reader and XZ decoder')
+        raise ValueError('Game APK requires the selected editions, their common library, GOG reader and XZ decoder')
     by_name = {source.name: source for source in libraries}
     verify_group(llvm, by_name[COMMON_LIBRARY], [by_name[name] for name in GAMES if name != COMMON_LIBRARY])
     entries, report, index = {}, {}, []
     for source in libraries:
         target = work / source.name
-        subprocess.run([str(llvm / 'llvm-strip.exe'), '--strip-unneeded', '-o', str(target), str(source)], check=True)
+        subprocess.run([str(android_host.tool_path(llvm, 'llvm-strip')), '--strip-unneeded', '-o', str(target), str(source)], check=True)
         row = verify_stripped(source, target, llvm)
         report[source.name] = row
         if source.name in GAMES:

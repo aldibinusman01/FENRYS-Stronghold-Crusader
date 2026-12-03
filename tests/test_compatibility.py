@@ -20,6 +20,33 @@ class CompatibilityTests(unittest.TestCase):
             with self.assertRaises((ValueError, EOFError, gzip.BadGzipFile)):
                 prepare_compat.apply_patch(source, patch[:-3])
 
+    def test_canonical_build_does_not_require_optional_localized_exes(self):
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            java = root / 'GameCompatibility.java'
+            output = root / 'compatibility'
+            with patch.object(prepare_compat, 'JAVA', java), \
+                 patch.object(prepare_compat, 'OUT', output):
+                catalog = prepare_compat.prepare_optional(root / 'no-localized-inputs')
+            self.assertTrue(catalog['executables'])
+            self.assertEqual(java.read_text(encoding='utf-8'), prepare_compat.java_source(catalog))
+            self.assertTrue(output.is_dir())
+            self.assertEqual(list(output.glob('*.delta')), [])
+
+    def test_partial_localized_inputs_fail_closed(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs = root / 'locales'
+            inputs.mkdir()
+            (inputs / 'Stronghold Crusader.exe').write_bytes(b'not a supported executable')
+            with self.assertRaisesRegex(ValueError, 'Missing known EXE inputs'):
+                prepare_compat.prepare_optional(inputs)
+
     def test_catalog_matches_java(self):
         catalog = json.loads(prepare_compat.CATALOG.read_text(encoding='utf-8'))
         self.assertEqual(prepare_compat.JAVA.read_text(encoding='utf-8'), prepare_compat.java_source(catalog))

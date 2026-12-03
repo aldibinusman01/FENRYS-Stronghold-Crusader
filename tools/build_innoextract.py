@@ -8,10 +8,12 @@ import subprocess
 import tarfile
 import urllib.request
 
+import android_host
+
 ROOT = Path(__file__).resolve().parents[1]
 DEPENDENCIES = json.loads((ROOT / 'dependencies.json').read_text())
 SDK = Path(os.environ.get('ANDROID_SDK') or os.environ.get('ANDROID_HOME') or
-           os.environ.get('ANDROID_SDK_ROOT') or Path.home() / 'AppData/Local/Android/Sdk')
+           os.environ.get('ANDROID_SDK_ROOT') or android_host.default_sdk_path())
 
 
 def prepare(fetch):
@@ -52,15 +54,15 @@ def main():
     args = parser.parse_args()
     prepare(args.fetch)
     ndk = Path(os.environ.get('ANDROID_NDK') or SDK / 'ndk/27.2.12479018')
-    cmake = SDK / 'cmake/3.22.1/bin/cmake.exe'
-    ninja = cmake.with_name('ninja.exe')
+    cmake = android_host.tool_path(SDK / 'cmake/3.22.1/bin', 'cmake')
+    ninja = android_host.tool_path(SDK / 'cmake/3.22.1/bin', 'ninja')
     output = ROOT / 'build/gog-android'
     subprocess.run([str(cmake), '-S', str(ROOT / 'android/gog'), '-B', str(output), '-G', 'Ninja',
                     f'-DCMAKE_MAKE_PROGRAM={ninja}', f'-DCMAKE_TOOLCHAIN_FILE={ndk}/build/cmake/android.toolchain.cmake',
                     '-DANDROID_ABI=arm64-v8a', '-DANDROID_PLATFORM=android-26', '-DANDROID_STL=c++_static',
                     '-DCMAKE_BUILD_TYPE=Release'], check=True)
     subprocess.run([str(cmake), '--build', str(output), '--target', 'innoextract', 'stronghold_xz', '-j', str(args.jobs)], check=True)
-    strip = ndk / 'toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-strip.exe'
+    strip = android_host.tool_path(android_host.ndk_toolchain(ndk) / 'bin', 'llvm-strip')
     subprocess.run([str(strip), '--strip-debug', str(output / 'libinnoextract.so')], check=True)
     print(output / 'libinnoextract.so')
 

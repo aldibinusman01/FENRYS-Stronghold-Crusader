@@ -33,6 +33,11 @@ one APK, with separate Android processes, settings and save directories.
   for BOOX and devices with interrupted audio; it takes effect after restarting
   the game and can increase latency. Music, effects, voices and Bink videos use
   the original Miles mixer.
+- Crusader and Extreme expose the original F1 Free Build command and a visible
+  FENRYS quick-menu button by default. The menu invokes the game's normal F1
+  Free Build command and opens the existing UCP feature settings; selected UCP
+  changes apply after restarting the game. Original game mode and permission
+  checks remain authoritative. Custom resource cheats are not included.
 - Touch controls support unit selection, commands, camera movement, construction
   and the original interface. Mouse, keyboard and gamepad input are supported.
 - Each on-screen command can be moved and resized independently in a paused
@@ -194,10 +199,47 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    the ignored folders `originals/crusader` and `originals/stronghold`.
    In JSON, use forward slashes or escaped backslashes. `port.json` stays private.
 
+   On Linux/macOS, including a Linux Codespace, the equivalent setup is:
+
+   ```sh
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   export ANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018"
+   export JAVA_HOME="/path/to/your/jdk"
+   cp port.example.json port.json
+   ${EDITOR:-nano} port.json
+   ```
+
+   Before starting the longer native build, run the read-only preflight check:
+
+   ```sh
+   python tools/check_android_build.py
+   ```
+
+   It checks the five original input binaries and their expected SHA-256 values,
+   plus the Android SDK/NDK, CMake, Ninja, JDK and XZ prerequisites. It does not
+   copy, modify or upload game files.
+
+   For the FENRYS Crusader-only APK, which excludes Stronghold HD, use:
+
+   ```sh
+   python tools/check_android_build.py --crusader-only
+   ```
+
+   The package build uses the same profile flag. It still needs the original
+   Crusader Classic and Extreme executables plus the shared Miles/Bink DLLs.
+
+   Make sure your own legally obtained game installation files are present in
+   the private folders named by `port.json`. They are required to generate the
+   engine sources and are intentionally excluded from Git.
+
    The scripts accept `ANDROID_SDK`, `ANDROID_HOME` or `ANDROID_SDK_ROOT`, in that
-   order. Without these variables they use the current Windows account's usual
-   SDK location. `ANDROID_NDK` overrides the SDK's pinned NDK directory.
-   `JAVA_HOME` must point to a JDK containing `bin/javac.exe` and `bin/keytool.exe`.
+   order. Without these variables they use the standard SDK location for the
+   current host (`%LOCALAPPDATA%/Android/Sdk` on Windows or
+   `$HOME/Android/Sdk` on Linux/macOS). `ANDROID_NDK` overrides the SDK's pinned
+   NDK directory. The build scripts select the matching NDK and SDK host tools;
+   the configured hosts are Windows x86-64, Linux x86-64, and macOS x86-64/ARM64.
+   `JAVA_HOME` must point to a JDK containing `bin/javac` and `bin/keytool`
+   (with `.exe` suffixes on Windows).
 
 3. Generate C from the checked original inputs, then build and package:
 
@@ -207,6 +249,14 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    python tools/build_innoextract.py --fetch
    python tools/prepare_compat.py --inputs build/gog-locales
    python tools/build_apk.py
+
+   To build the FENRYS Crusader-only variant instead, lift only its four inputs
+   and pass the profile flag to the preflight and APK builder:
+
+   ```sh
+   python tools/lift.py bink mss game classic
+   python tools/build_apk.py --crusader-only
+   ```
    ```
 
    `game` means the Extreme executable, `classic` means Crusader HD and
@@ -229,13 +279,15 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    exports and loaded ELF bytes, 16 KiB segment alignment, and full XZ round trips
    from the signed APK. Unstripped libraries remain in `build/arm64` for debugging.
 
-   Before preparing compatibility deltas, put the original localized game EXEs
+   Localized executable support is optional. The canonical Russian game EXEs
+   listed above build without any additional locale inputs. To enable normalization
+   for the other supported GOG languages, put the original localized game EXEs
    from your own GOG installers anywhere under `build/gog-locales` (subdirectories
-   are searched). The catalog contains four unique EXE hashes per edition: the
-   canonical one and three normalization inputs. Generated deltas are private
-   build outputs under `generated/compatibility` and are excluded from Git.
-   Existing deltas can be reused; all nine noncanonical inputs are needed for a
-   clean build with the complete compatibility catalog.
+   are searched). The complete compatibility catalog has three noncanonical
+   normalization inputs per edition (nine total). When any locale EXEs are
+   supplied, the build verifies that the complete set is available and generates
+   hash-checked private deltas under `generated/compatibility`; these are excluded
+   from Git.
 
    UCP, innoextract, XZ, bzip2 and Boost are pinned by revision or archive SHA-256
    in [dependencies.json](dependencies.json). Fetch scripts verify the pins;

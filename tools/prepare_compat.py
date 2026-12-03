@@ -69,10 +69,24 @@ def java_source(catalog):
     return '\n'.join(lines)
 
 
-def prepare(inputs):
+def prepare_catalog():
+    """Generate launcher metadata without requiring optional localized EXE inputs."""
     catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
     JAVA.write_text(java_source(catalog), encoding='utf-8')
     OUT.mkdir(parents=True, exist_ok=True)
+    return catalog
+
+
+def prepare_optional(inputs):
+    """Prepare localized EXE deltas when supplied; canonical editions need only the catalog."""
+    inputs = Path(inputs)
+    if any(inputs.rglob('*.exe')):
+        return prepare(inputs)
+    return prepare_catalog()
+
+
+def prepare(inputs):
+    catalog = prepare_catalog()
     wanted = {digest: (edition, entry) for edition, entries in catalog['executables'].items()
               for digest, entry in entries.items() if digest != entry['target']}
     for file in inputs.rglob('*.exe'):
@@ -103,7 +117,7 @@ def main():
     parser.add_argument('--catalog-only', action='store_true')
     args = parser.parse_args()
     if args.catalog_only:
-        JAVA.write_text(java_source(json.loads(CATALOG.read_text(encoding='utf-8'))), encoding='utf-8')
+        prepare_catalog()
     else:
         prepare(args.inputs)
 

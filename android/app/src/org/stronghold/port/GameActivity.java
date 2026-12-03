@@ -895,6 +895,7 @@ public abstract class GameActivity extends Activity implements SurfaceHolder.Cal
     private int placement(String id) { return SettingsActivity.controlPlacement(layoutPreferences(), id); }
     private boolean availableCommand(String id) {
         if ("gamepad_help".equals(id)) return gamepadConnected && ((controlState[0] & 8) != 0 || layoutEdit);
+        if ("fenrys".equals(id)) return !GameFiles.original(edition);
         return !"editor".equals(id) || (controlState[0] & 3) == 3;
     }
     private TextView command(LinearLayout row, String id) {
@@ -931,6 +932,7 @@ public abstract class GameActivity extends Activity implements SurfaceHolder.Cal
             case "layout": editLayout(true); break;
             case "help": help(); break;
             case "gamepad_help": showGamepadHelp(); break;
+            case "fenrys": showFenrysMenu(); break;
             case "switch": switchEdition(); break;
             case "relief": nativeCommand(0x20, 0); break;
             case "zoom": nativeCommand('Z', 0); break;
@@ -941,6 +943,21 @@ public abstract class GameActivity extends Activity implements SurfaceHolder.Cal
                 openWheel("groups".equals(id) ? 1 : 2, touch.getWidth() / 2f, touch.getHeight() / 2f);
                 wheelPinned = true; root.removeCallbacks(wheelHold); break;
         }
+    }
+    private void showFenrysMenu() {
+        if (!started || GameFiles.original(edition)) return;
+        releaseControls();
+        nativePause(true);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("FENRYS · Game Menu")
+                .setMessage("Tersedia: Free Build bawaan game (F1) dan pengaturan patch UCP. Perubahan UCP memerlukan mulai ulang game. Cheat sumber daya khusus belum tersedia pada build ini.")
+                .setPositiveButton("Aktifkan Free Build (F1)", (d, which) -> tapKey(0x3b))
+                .setNeutralButton("Pengaturan UCP", (d, which) ->
+                        UcpOptions.show(this, edition, true, () -> launchEdition(edition)))
+                .setNegativeButton("Tutup", null)
+                .create();
+        dialog.setOnDismissListener(d -> { if (started) nativePause(false); });
+        dialog.show();
     }
     private java.util.ArrayList<String> zoneIds(int side) {
         java.util.ArrayList<String> ids = new java.util.ArrayList<>();
