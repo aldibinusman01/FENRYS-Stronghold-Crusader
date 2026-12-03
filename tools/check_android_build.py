@@ -23,10 +23,11 @@ def game_directory(config, module):
 
 def check_inputs(root=ROOT):
     config_path = root / "port.json"
-    if not config_path.is_file():
-        return [("port.json", "missing; copy port.example.json and set your private game folders")]
-    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else None
     expected = json.loads((root / "config/inputs.json").read_text(encoding="utf-8"))
+    staged = root / "generated/input"
+    if config is None and not all((staged / filename).is_file() for filename in MODULES.values()):
+        return [("port.json", "missing; copy port.example.json and set your private game folders")]
     missing = []
     for module, filename in MODULES.items():
         generated = root / "generated/input" / filename
