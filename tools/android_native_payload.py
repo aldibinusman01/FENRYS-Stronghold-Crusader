@@ -133,7 +133,7 @@ def prepare(libraries, llvm, work):
     entries, report, index = {}, {}, []
     for source in libraries:
         target = work / source.name
-        subprocess.run([str(llvm / 'llvm-strip.exe'), '--strip-unneeded', '-o', str(target), str(source)], check=True)
+        subprocess.run([str(android_host.tool_path(llvm, 'llvm-strip')), '--strip-unneeded', '-o', str(target), str(source)], check=True)
         row = verify_stripped(source, target, llvm)
         report[source.name] = row
         if source.name in GAMES:
