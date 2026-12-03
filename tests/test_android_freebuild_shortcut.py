@@ -9,7 +9,7 @@ GAME = ROOT / "android/app/src/org/stronghold/port/GameActivity.java"
 
 def string_array(source, name):
     match = re.search(
-        rf'static final String\\[\\] {name} = \\{{(.*?)\\}};',
+        rf'static final String\[\] {name} = \{{(.*?)\}};',
         source,
         re.DOTALL,
     )
