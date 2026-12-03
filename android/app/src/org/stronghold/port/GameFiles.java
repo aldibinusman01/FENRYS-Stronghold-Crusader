@@ -16,7 +16,8 @@ import java.util.HashSet;
 
 /** File checks shared by the launcher and direct activity entry points. */
 final class GameFiles {
-    static final String[] EDITIONS = {"classic", "extreme", "stronghold"};
+    /* This FENRYS build targets the two Crusader editions; Stronghold HD is not packaged. */
+    static final String[] EDITIONS = {"classic", "extreme"};
     static final String DEFAULT_GAME = "/sdcard/Stronghold/game";
     /* The original Stronghold HD is a separate installation (tools/push_data.py --edition stronghold). */
     static final String DEFAULT_STRONGHOLD = "/sdcard/Stronghold/stronghold-hd";
