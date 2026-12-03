@@ -952,6 +952,8 @@ public abstract class GameActivity extends Activity implements SurfaceHolder.Cal
                 .setTitle("FENRYS · Game Menu")
                 .setMessage("Fitur yang saat ini terhubung: Free Build bawaan game (F1). Cheat sumber daya dan perubahan engine belum tersedia pada build ini.")
                 .setPositiveButton("Aktifkan Free Build (F1)", (d, which) -> tapKey(0x3b))
+                .setNeutralButton("Pengaturan UCP", (d, which) ->
+                        UcpOptions.show(this, edition, true, () -> launchEdition(edition)))
                 .setNegativeButton("Tutup", null)
                 .create();
         dialog.setOnDismissListener(d -> { if (started) nativePause(false); });
