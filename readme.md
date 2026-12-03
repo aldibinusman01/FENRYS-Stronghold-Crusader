@@ -33,7 +33,11 @@ one APK, with separate Android processes, settings and save directories.
   for BOOX and devices with interrupted audio; it takes effect after restarting
   the game and can increase latency. Music, effects, voices and Bink videos use
   the original Miles mixer.
-- Crusader and Extreme expose the original F1 Free Build command as a visible\n  touch shortcut by default. It sends the game's normal F1 key event; the original\n  game mode and permission checks remain authoritative. This is a shortcut to an\n  existing game function, not an unrestricted engine patch.\n- Touch controls support unit selection, commands, camera movement, construction
+- Crusader and Extreme expose the original F1 Free Build command as a visible
+  touch shortcut by default. It sends the game's normal F1 key event; the original
+  game mode and permission checks remain authoritative. This is a shortcut to an
+  existing game function, not an unrestricted engine patch.
+- Touch controls support unit selection, commands, camera movement, construction
   and the original interface. Mouse, keyboard and gamepad input are supported.
 - Each on-screen command can be moved and resized independently in a paused
   layout preview, using dragging, pinching or sliders. Save commits the draft;
