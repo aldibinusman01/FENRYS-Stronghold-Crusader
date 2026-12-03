@@ -15,16 +15,23 @@ import zipfile
 
 import android_native_payload
 import common_code
+import android_host
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK = Path(os.environ.get("ANDROID_SDK") or os.environ.get("ANDROID_HOME") or
-           os.environ.get("ANDROID_SDK_ROOT") or Path.home() / "AppData/Local/Android/Sdk")
+           os.environ.get("ANDROID_SDK_ROOT") or android_host.default_sdk_path())
 TOOLS = SDK / "build-tools/36.1.0"
 ANDROID_JAR = SDK / "platforms/android-36/android.jar"
 JAVA_HOME = Path(os.environ.get("JAVA_HOME", ""))
 # Parallel workstreams package into their own directories (see build_android.py).
 OUT = ROOT / os.environ.get("STRONGHOLD_APK_DIR", "build/android-game")
-ADB = SDK / "platform-tools/adb.exe"
+AAPT2 = android_host.tool_path(TOOLS, "aapt2")
+D8 = android_host.tool_path(TOOLS, "d8", ".bat")
+ZIPALIGN = android_host.tool_path(TOOLS, "zipalign")
+APKSIGNER = android_host.tool_path(TOOLS, "apksigner", ".bat")
+JAVAC = android_host.tool_path(JAVA_HOME / "bin", "javac")
+KEYTOOL = android_host.tool_path(JAVA_HOME / "bin", "keytool")
+ADB = android_host.tool_path(SDK / "platform-tools", "adb")
 
 
 def run(*args, **kwargs):
@@ -45,9 +52,7 @@ def main():
     args = parser.parse_args()
     if not os.environ.get("JAVA_HOME"):
         parser.error("set JAVA_HOME to a JDK installation")
-    for tool in (TOOLS / "aapt2.exe", TOOLS / "d8.bat", TOOLS / "zipalign.exe",
-                 TOOLS / "apksigner.bat", ANDROID_JAR, JAVA_HOME / "bin/javac.exe",
-                 JAVA_HOME / "bin/keytool.exe"):
+    for tool in (AAPT2, D8, ZIPALIGN, APKSIGNER, ANDROID_JAR, JAVAC, KEYTOOL):
         if not tool.is_file():
             parser.error(f"missing build tool: {tool}; check ANDROID_HOME and JAVA_HOME")
     modes = [(flag, name) for flag, name, on in (("--global-regs", "globalregs", args.global_regs),
@@ -88,18 +93,18 @@ def main():
         [*libraries, installer, unpacker], build_android.TOOLCHAIN / 'bin', OUT / 'native')
     if any(native_report[name]['source_sha256'] != fingerprint for name, fingerprint in linked.items()):
         raise SystemExit('Native libraries changed during packaging; retry with a complete build')
-    run(TOOLS / "aapt2.exe", "compile", "--dir", ROOT / "android/app/res", "-o", OUT / "resources.zip")
+    run(AAPT2, "compile", "--dir", ROOT / "android/app/res", "-o", OUT / "resources.zip")
     run(TOOLS / "aapt2.exe", "link", "-I", ANDROID_JAR, "--manifest", ROOT / "android/app/AndroidManifest.xml",
         "-o", OUT / "base.apk", OUT / "resources.zip")
     # android/shared holds unchanged classes of the shared launcher base (FPS overlay, game-mode tip, MD5 check);
     # android/app/src/port/launcher gives them what they need from the base (tests/test_shared_launcher.py).
     sources = sorted((ROOT / "android/app/src").rglob("*.java")) + sorted((ROOT / "android/shared").rglob("*.java"))
-    run(JAVA_HOME / "bin/javac.exe", "--release", "8", "-cp", ANDROID_JAR, "-d", OUT / "classes", *sources)
+    run(JAVAC, "--release", "8", "-cp", ANDROID_JAR, "-d", OUT / "classes", *sources)
     classes = sorted((OUT / "classes").rglob("*.class"))
     with zipfile.ZipFile(OUT / "classes.jar", "w") as jar:
         for item in classes:
             jar.write(item, item.relative_to(OUT / "classes").as_posix())
-    run(TOOLS / "d8.bat", "--lib", ANDROID_JAR, "--min-api", "26", "--output", OUT / "dex", OUT / "classes.jar", shell=False)
+    run(D8, "--lib", ANDROID_JAR, "--min-api", "26", "--output", OUT / "dex", OUT / "classes.jar", shell=False)
     unsigned = OUT / "unsigned.apk"
     shutil.copy(OUT / "base.apk", unsigned)
     with zipfile.ZipFile(unsigned, "a", zipfile.ZIP_DEFLATED, compresslevel=9) as apk:
@@ -114,15 +119,15 @@ def main():
         for notice in sorted((ROOT / 'android/licenses').glob('*.txt')):
             apk.write(notice, 'assets/licenses/' + notice.name)
     aligned = OUT / "aligned.apk"
-    run(TOOLS / "zipalign.exe", "-f", "-p", "4", unsigned, aligned)
+    run(ZIPALIGN, "-f", "-p", "4", unsigned, aligned)
     keystore = ROOT / "build/android/debug.keystore"
     if not keystore.exists():
         keystore.parent.mkdir(parents=True, exist_ok=True)
-        run(JAVA_HOME / "bin/keytool.exe", "-genkeypair", "-keystore", keystore, "-storepass", "android",
+        run(KEYTOOL, "-genkeypair", "-keystore", keystore, "-storepass", "android",
             "-keypass", "android", "-alias", "androiddebugkey", "-keyalg", "RSA", "-keysize", "2048",
             "-validity", "10000", "-dname", "CN=Stronghold Port")
     apk = OUT / "stronghold-crusader.apk"
-    run(TOOLS / "apksigner.bat", "sign", "--ks", keystore, "--ks-pass", "pass:android", "--key-pass", "pass:android",
+    run(APKSIGNER, "sign", "--ks", keystore, "--ks-pass", "pass:android", "--key-pass", "pass:android",
         "--out", apk, aligned)
     run(TOOLS / 'apksigner.bat', 'verify', '--verbose', apk)
     run(TOOLS / 'zipalign.exe', '-c', '-P', '16', '4', apk)
