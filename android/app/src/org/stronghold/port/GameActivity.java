@@ -950,7 +950,7 @@ public abstract class GameActivity extends Activity implements SurfaceHolder.Cal
         nativePause(true);
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("FENRYS · Game Menu")
-                .setMessage("Fitur yang saat ini terhubung: Free Build bawaan game (F1). Cheat sumber daya dan perubahan engine belum tersedia pada build ini.")
+                .setMessage("Tersedia: Free Build bawaan game (F1) dan pengaturan patch UCP. Perubahan UCP memerlukan mulai ulang game. Cheat sumber daya khusus belum tersedia pada build ini.")
                 .setPositiveButton("Aktifkan Free Build (F1)", (d, which) -> tapKey(0x3b))
                 .setNeutralButton("Pengaturan UCP", (d, which) ->
                         UcpOptions.show(this, edition, true, () -> launchEdition(edition)))
