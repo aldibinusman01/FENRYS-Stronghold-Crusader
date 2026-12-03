@@ -15,6 +15,7 @@ import zipfile
 
 from verify_elf_pages import inspect
 from common_code import LIBRARY as COMMON_LIBRARY, verify_group
+import android_host
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -65,7 +66,7 @@ def verify_stripped(source, target, llvm):
             raise ValueError('Strip changed loaded bytes: ' + str(target))
 
     def exports(path):
-        output = subprocess.check_output([str(llvm / 'llvm-nm.exe'), '-D', '--defined-only', str(path)], text=True)
+        output = subprocess.check_output([str(android_host.tool_path(llvm, 'llvm-nm')), '-D', '--defined-only', str(path)], text=True)
         return sorted(tuple(line.split()) for line in output.splitlines() if line.strip())
     if exports(source) != exports(target):
         raise ValueError('Strip changed dynamic exports: ' + str(target))
