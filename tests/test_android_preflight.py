@@ -46,6 +46,22 @@ class AndroidPreflightTests(unittest.TestCase):
             self.assertEqual([item[0] for item in problems], [check_android_build.MODULES["mss"]])
             self.assertIn("SHA-256 mismatch", problems[0][1])
 
+    def test_crusader_only_inputs_do_not_require_original_stronghold(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "game").mkdir()
+            (root / "config").mkdir()
+            expected = {}
+            for module in ("game", "classic", "mss", "bink"):
+                filename = check_android_build.MODULES[module]
+                payload = ("original-" + module).encode()
+                (root / "game" / filename).write_bytes(payload)
+                expected[filename] = hashlib.sha256(payload).hexdigest()
+            (root / "config/inputs.json").write_text(json.dumps(expected))
+            (root / "port.json").write_text(json.dumps({"game_directory": "game"}))
+            self.assertEqual(check_android_build.check_inputs(root, crusader_only=True), [])
+            self.assertEqual(check_android_build.check_inputs(root, crusader_only=False)[0][0], "Stronghold.exe")
+
     def test_missing_toolchain_is_reported_not_raised(self):
         with patch.dict("os.environ", {}, clear=True), patch.object(
                 check_android_build.android_host, "default_sdk_path", return_value=Path("/missing-sdk")):
