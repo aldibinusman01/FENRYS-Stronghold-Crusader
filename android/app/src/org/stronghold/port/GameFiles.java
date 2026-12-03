@@ -43,6 +43,8 @@ final class GameFiles {
             }
         }
         boolean complete() { for (String problem : problems) if (problem != null) return false; return true; }
+        /* The Crusader-only APK deliberately does not require the separate Stronghold HD edition. */
+        boolean completeCrusader() { return problems[0] == null && problems[1] == null; }
     }
     /** Detect supported editions in a folder or common parent, preserving other working installations. */
     static Scan scan(String[] saved, File source, boolean replaceMatching, boolean hashes) {
