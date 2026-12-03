@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import common_code
+import android_host
 
 
 def load_builder(name, environment):
@@ -98,7 +99,7 @@ L_%s:
 
     def test_sdk_settings_match_between_builders(self):
         for environment, expected in (
-            ({}, Path("test-home/AppData/Local/Android/Sdk")),
+            ({}, android_host.default_sdk_path(Path("test-home"))),
             ({"ANDROID_HOME": "sdk-home"}, Path("sdk-home")),
             ({"ANDROID_SDK_ROOT": "sdk-root"}, Path("sdk-root")),
             ({"ANDROID_SDK": "sdk-legacy", "ANDROID_HOME": "sdk-home"}, Path("sdk-legacy")),
