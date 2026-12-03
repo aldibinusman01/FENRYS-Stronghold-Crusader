@@ -30,6 +30,8 @@ jobs:
         run: python tests/test_build_configuration.py
       - name: Check Android host tool resolution
         run: python tests/test_android_host.py
+      - name: Check optional localized executable preparation
+        run: python tests/test_compatibility.py
       - name: Check private Android build preflight
         run: python tests/test_android_preflight.py
       - name: Check Crusader-only profile
