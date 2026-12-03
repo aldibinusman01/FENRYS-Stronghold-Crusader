@@ -21,15 +21,17 @@ def game_directory(config, module):
     return config["game_directory"]
 
 
-def check_inputs(root=ROOT):
+def check_inputs(root=ROOT, crusader_only=False):
+    selected = ("game", "classic", "mss", "bink") if crusader_only else tuple(MODULES)
     config_path = root / "port.json"
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else None
     staged = root / "generated/input"
-    if config is None and not all((staged / filename).is_file() for filename in MODULES.values()):
+    if config is None and not all((staged / MODULES[module]).is_file() for module in selected):
         return [("port.json", "missing; copy port.example.json and set your private game folders")]
     expected = json.loads((root / "config/inputs.json").read_text(encoding="utf-8"))
     missing = []
-    for module, filename in MODULES.items():
+    for module in selected:
+        filename = MODULES[module]
         generated = root / "generated/input" / filename
         source = generated if generated.is_file() else root / game_directory(config, module) / filename
         if not source.is_file():
@@ -69,8 +71,13 @@ def check_tools():
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--crusader-only", action="store_true",
+                        help="check Classic and Extreme inputs; Stronghold HD is not required")
+    args = parser.parse_args()
     print("Checking private original game inputs...")
-    inputs = check_inputs()
+    inputs = check_inputs(crusader_only=args.crusader_only)
     print("Checking Android build tools...")
     tools = check_tools()
     if not inputs and not tools:
