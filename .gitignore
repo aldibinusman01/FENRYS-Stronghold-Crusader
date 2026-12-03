@@ -7,6 +7,10 @@
 !/THIRD_PARTY_NOTICES.md
 !/dependencies.json
 !/requirements.txt
+
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml
 !/port.example.json
 
 !/android/
