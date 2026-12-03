@@ -121,7 +121,7 @@ def symbols(llvm, objects, kind, response):
 
 def verify_group(llvm, shared, editions):
     def exported(path, kind):
-        out = subprocess.check_output([str(llvm / "llvm-nm.exe"), "-D", "--format=posix",
+        out = subprocess.check_output([str(android_host.tool_path(llvm, "llvm-nm")), "-D", "--format=posix",
                                        "--extern-only", kind, str(path)], text=True)
         return {line.split()[0] for line in out.splitlines() if line}
 
