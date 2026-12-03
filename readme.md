@@ -219,6 +219,15 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    plus the Android SDK/NDK, CMake, Ninja, JDK and XZ prerequisites. It does not
    copy, modify or upload game files.
 
+   For the FENRYS Crusader-only APK, which excludes Stronghold HD, use:
+
+   ```sh
+   python tools/check_android_build.py --crusader-only
+   ```
+
+   The package build uses the same profile flag. It still needs the original
+   Crusader Classic and Extreme executables plus the shared Miles/Bink DLLs.
+
    Make sure your own legally obtained game installation files are present in
    the private folders named by `port.json`. They are required to generate the
    engine sources and are intentionally excluded from Git.
@@ -240,6 +249,14 @@ Run the following commands from the root of a clone named `pc_decomp_strhld`.
    python tools/build_innoextract.py --fetch
    python tools/prepare_compat.py --inputs build/gog-locales
    python tools/build_apk.py
+
+   To build the FENRYS Crusader-only variant instead, lift only its four inputs
+   and pass the profile flag to the preflight and APK builder:
+
+   ```sh
+   python tools/lift.py bink mss game classic
+   python tools/build_apk.py --crusader-only
+   ```
    ```
 
    `game` means the Extreme executable, `classic` means Crusader HD and
