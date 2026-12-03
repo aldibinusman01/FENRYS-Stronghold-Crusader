@@ -34,7 +34,7 @@ one APK, with separate Android processes, settings and save directories.
   the game and can increase latency. Music, effects, voices and Bink videos use
   the original Miles mixer.
 - Crusader and Extreme expose the original F1 Free Build command and a visible
-  FENRYS quick-menu shortcut by default. The quick menu currently invokes only the
+  FENRYS quick-menu button by default. The menu currently invokes only the
   game's normal F1 Free Build command; original game mode and permission checks
   remain authoritative. Resource cheats and engine modifications are not included.
 - Touch controls support unit selection, commands, camera movement, construction
