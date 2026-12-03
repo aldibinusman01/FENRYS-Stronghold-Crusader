@@ -184,7 +184,7 @@ public final class LauncherActivity extends Activity {
         header.addView(logo, new LinearLayout.LayoutParams(dp(52), dp(52)));
         LinearLayout titles = new LinearLayout(this); titles.setOrientation(LinearLayout.VERTICAL); titles.setPadding(dp(14), 0, 0, 0);
         titles.addView(Theme.text(this, "Stronghold Launcher", 25, Theme.ACCENT, true));
-        titles.addView(Theme.text(this, I18n.t("Stronghold HD, Crusader и Crusader Extreme · Android ARM64"), 13, Theme.MUTED, false));
+        titles.addView(Theme.text(this, I18n.t("Crusader Classic и Crusader Extreme · Android ARM64"), 13, Theme.MUTED, false));
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
         access = Theme.button(this, "", false); access.setOnClickListener(v -> openStorageSettings());
         if (wide) header.addView(access, new LinearLayout.LayoutParams(-2, -2));
