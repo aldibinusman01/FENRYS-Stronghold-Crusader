@@ -87,11 +87,9 @@ def main():
     unpacker = installer.with_name(android_native_payload.UNPACKER)
     import prepare_compat
     locale_inputs = ROOT / 'build/gog-locales'
-    if any(locale_inputs.rglob('*.exe')):
-        prepare_compat.prepare(locale_inputs)
-    else:
-        # Canonical Russian game inputs build and launch without optional locale deltas.
-        prepare_compat.prepare_catalog()
+    # Canonical Russian game inputs need only the catalog; supplied locale EXEs
+    # still receive the full hash-checked normalization deltas.
+    prepare_compat.prepare_optional(locale_inputs)
     import ucp
     ucp.checkout()
     ucp.update_catalog_metadata()
