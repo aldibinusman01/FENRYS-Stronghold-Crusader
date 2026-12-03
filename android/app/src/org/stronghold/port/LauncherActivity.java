@@ -56,7 +56,7 @@ import java.util.zip.ZipInputStream;
 public final class LauncherActivity extends Activity {
     private static final int PICK_GAME_FOLDER = 11, PICK_ARCHIVE = 13, PICK_MOD = 14;
     /* Tile order: Crusader, Crusader Extreme, the original Stronghold HD. */
-    private static final String[] EDITIONS = GameFiles.EDITIONS;
+    private static final String[] EDITIONS = GameFiles.CRUSADER_EDITIONS;
     private static final String EXTERNAL_STORAGE = "com.android.externalstorage.documents";
     static boolean largeAddressAware(Context context) {
         if (!android.os.Process.is64Bit()) return false;
@@ -1247,9 +1247,10 @@ public final class LauncherActivity extends Activity {
         I18n.apply(this);
         selectingFiles = false; ++scanVersion;
         String[] successful = GameFiles.lastSuccess(getFilesDir());
+        if (successful != null && GameFiles.original(successful[0])) successful = null;
         String requested = intent.getStringExtra("edition");
         String edition = requested != null ? requested : successful != null ? successful[0] : preferences.getString("edition", "extreme");
-        edition = "classic".equals(edition) || GameFiles.original(edition) ? edition : "extreme";
+        edition = "classic".equals(edition) ? "classic" : "extreme";
         String error = intent.getStringExtra("error");
         if (GameFiles.pending(getFilesDir(), edition).exists() && !running(edition)) {
             if (error == null) error = I18n.t("Игра завершилась с ошибкой. Проверьте папку и повторите запуск. Журнал: /sdcard/Stronghold/")
