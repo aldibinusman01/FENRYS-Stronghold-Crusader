@@ -86,7 +86,12 @@ def main():
     subprocess.run([sys.executable, str(ROOT / 'tools/build_innoextract.py')], check=True)
     unpacker = installer.with_name(android_native_payload.UNPACKER)
     import prepare_compat
-    prepare_compat.prepare(ROOT / 'build/gog-locales')
+    locale_inputs = ROOT / 'build/gog-locales'
+    if any(locale_inputs.rglob('*.exe')):
+        prepare_compat.prepare(locale_inputs)
+    else:
+        # Canonical Russian game inputs build and launch without optional locale deltas.
+        prepare_compat.prepare_catalog()
     import ucp
     ucp.checkout()
     ucp.update_catalog_metadata()
