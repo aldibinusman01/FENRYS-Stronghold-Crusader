@@ -34,6 +34,8 @@ def main():
     assert 'case "fenrys": showFenrysMenu(); break;' in game
     assert "private void showFenrysMenu()" in game
     assert '"Aktifkan Free Build (F1)"' in game
+    assert '"Pengaturan UCP"' in game
+    assert "UcpOptions.show(this, edition, true, () -> launchEdition(edition))" in game
     assert "Cheat sumber daya dan perubahan engine belum tersedia" in game
     print("F1 Free Build and FENRYS quick menu source contract: PASS")
 
