@@ -47,6 +47,8 @@ def main():
     parser.add_argument("--install", action="store_true")
     parser.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL") or os.environ.get("VOID_SERIAL"))
     parser.add_argument("--skip-native", action="store_true")
+    parser.add_argument("--crusader-only", action="store_true",
+                        help="package Crusader Classic and Crusader Extreme without original Stronghold HD")
     parser.add_argument("--global-regs", action="store_true", help="build_android.py upstream mode (see there)")
     parser.add_argument("--volatile-memory", action="store_true", help="build_android.py upstream mode (see there)")
     args = parser.parse_args()
@@ -55,18 +57,23 @@ def main():
     for tool in (AAPT2, D8, ZIPALIGN, APKSIGNER, ANDROID_JAR, JAVAC, KEYTOOL):
         if not tool.is_file():
             parser.error(f"missing build tool: {tool}; check ANDROID_HOME and JAVA_HOME")
+    editions = ("extreme", "classic") if args.crusader_only else ("extreme", "classic", "stronghold")
+    if args.crusader_only:
+        common_code.ENGINES = ("game", "classic")
+        android_native_payload.GAMES = ("libstronghold.so", "libstronghold_classic.so", common_code.LIBRARY)
     modes = [(flag, name) for flag, name, on in (("--global-regs", "globalregs", args.global_regs),
                                                  ("--volatile-memory", "volatilemem", args.volatile_memory)) if on]
     if not args.skip_native:
-        for edition in ("extreme", "classic", "stronghold"):
+        for edition in editions:
             subprocess.run([sys.executable, str(ROOT / "tools/build_android.py"), "--shared", "--jobs", "12",
-                            "--edition", edition, *(flag for flag, _ in modes)], check=True)
+                            "--edition", edition, *(["--crusader-only"] if args.crusader_only else []),
+                            *(flag for flag, _ in modes)], check=True)
     base = os.environ.get("STRONGHOLD_BUILD_DIR", "build/arm64")
     native = ROOT / (base + "-" + "-".join(name for _, name in modes) if modes else base)
     libraries = [native / name for name in android_native_payload.GAMES]
     for library in libraries:
         if not library.is_file():
-            raise SystemExit(f"{library}: build all three editions before packaging")
+            raise SystemExit(f"{library}: build all selected editions before packaging")
     shared = native / common_code.LIBRARY
     try:
         linked = common_code.verify_link_records(shared, [item for item in libraries if item != shared],
