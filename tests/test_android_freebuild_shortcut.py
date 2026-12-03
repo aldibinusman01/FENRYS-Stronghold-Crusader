@@ -11,7 +11,8 @@ def main():
     assert '"f1"' in source
     assert '"Free Build · F1"' in source
     assert 'case "f1": return 0x3b;' in source
-    assert '"f1".equals(id)) return SCREEN' in source
+    assert '"f1".equals(id)' in source
+    assert '"fenrys".equals(id)) return SCREEN' in source
     game = GAME.read_text(encoding="utf-8")
     assert '"fenrys"' in source
     assert '"FENRYS"' in source
