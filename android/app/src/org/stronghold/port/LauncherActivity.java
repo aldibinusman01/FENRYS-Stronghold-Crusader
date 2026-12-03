@@ -737,10 +737,10 @@ public final class LauncherActivity extends Activity {
                 applyFound();
                 /* Nothing found yet: open the files section once; folding it by hand is respected afterwards. */
                 if (!found[0] && !found[1] && !found[2] && !filesPrompted) { filesPrompted = true; filesExpanded = true; foldFiles(); }
-                boolean complete = result.complete();
+                boolean complete = result.completeCrusader();
                 setupActions.setVisibility(complete ? View.GONE : View.VISIBLE);
                 changeFiles.setVisibility(complete ? View.VISIBLE : View.GONE);
-                filesHint.setText(complete ? I18n.t("Все три игры найдены и проверены.")
+                filesHint.setText(complete ? I18n.t("Обе игры Crusader найдены и проверены.")
                         : I18n.t("Добавьте файлы: ") + missing + I18n.t(". Папка или ZIP распознаются автоматически; можно выбрать общую папку с играми."));
                 if (notice != null) setStatus(result.discoveryProblem == null ? notice : result.discoveryProblem, result.discoveryProblem != null);
             });
